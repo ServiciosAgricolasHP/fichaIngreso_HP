@@ -5,8 +5,8 @@ import { attempt } from '../../utils/attempt'
 import { errorText } from '../../utils/errorText'
 
 // Una foto del carnet: se toma con la cámara o se elige de la galería, se
-// achica en el teléfono y se muestra antes de enviarla. Al corregir una ficha
-// (`sent`), la foto enviada sigue valiendo si no se cambia.
+// achica en el teléfono y se muestra antes de enviarla. Si la ficha ya tiene
+// esa foto (`sent`), la enviada sigue valiendo si no se cambia.
 export default function PhotoPicker({ id, label, value, sent, error, onChange }) {
   const inputRef = useRef(null)
   const [preparing, setPreparing] = useState(false)

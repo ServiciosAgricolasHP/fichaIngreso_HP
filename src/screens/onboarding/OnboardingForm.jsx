@@ -8,10 +8,10 @@ import { CARD, ERROR_BOX, WARN_BOX, ERROR_TEXT, PRIMARY_BTN, GHOST_BTN } from '.
 import { fieldId } from '../../utils/onboardingForm'
 
 // La ficha: los datos de la persona, la previsión, el banco, las fotos del
-// carnet y la aceptación del uso de sus datos. Al corregir una ficha enviada
-// (`entry`) las fotos son opcionales.
+// carnet (opcionales) y la aceptación del uso de sus datos. Al corregir una
+// ficha enviada (`entry`) parte de lo que se envió.
 export default function OnboardingForm({ token, info, entry, onSent, onCancel }) {
-  const { form, set, photos, setPhoto, errors, notice, busy, correcting, submit } = useOnboardingForm({ token, entry, onSent })
+  const { form, set, photos, sentPhotos, setPhoto, errors, notice, busy, correcting, submit } = useOnboardingForm({ token, entry, onSent })
   const company = info.employer || 'la empresa'
 
   const onSubmit = (event) => {
@@ -31,7 +31,7 @@ export default function OnboardingForm({ token, info, entry, onSent, onCancel })
       <ContactSection form={form} errors={errors} set={set} />
       <PensionSection form={form} errors={errors} set={set} />
       <BankSection form={form} errors={errors} set={set} />
-      <PhotosSection photos={photos} setPhoto={setPhoto} errors={errors} correcting={correcting} />
+      <PhotosSection photos={photos} sent={sentPhotos} setPhoto={setPhoto} errors={errors} />
       <section className={`${CARD} space-y-4`}>
         <label className="flex min-h-[48px] items-start gap-3 text-base">
           <input
@@ -43,7 +43,7 @@ export default function OnboardingForm({ token, info, entry, onSent, onCancel })
             className="mt-1 size-6 shrink-0 accent-[var(--color-accent)]"
           />
           <span>
-            Acepto que {company} guarde estos datos y las fotos de mi carnet para hacer mi contrato, pagarme y cumplir con las
+            Acepto que {company} guarde estos datos y las fotos de mi carnet, si las mando, para hacer mi contrato, pagarme y cumplir con las
             obligaciones laborales y previsionales. Puedo pedir en la oficina ver, corregir o borrar mis datos.
           </span>
         </label>
