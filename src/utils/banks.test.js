@@ -18,6 +18,8 @@ describe('isBankCode', () => {
   it('reconoce los códigos de la lista y no el efectivo', () => {
     expect(isBankCode('012')).toBe(true)
     expect(isBankCode('875')).toBe(true)
+    expect(isBankCode('672')).toBe(true)
+    expect(isBankCode('732')).toBe(true)
     expect(isBankCode('EFE')).toBe(false)
     expect(isBankCode('')).toBe(false)
   })
