@@ -6,8 +6,7 @@ Las reglas de este repo, para personas y agentes.
 teléfono, sin cuenta, con el link que le reenvía su supervisor
 (`https://serviciosagricolashp.github.io/fichaIngreso_HP/?link=TOKEN`). Pide
 sus datos personales, la AFP y la salud, cómo quiere recibir el sueldo y las
-fotos del carnet, que son opcionales, y los manda a la función `onboardingForm`
-de TeRRaAdmin.
+dos fotos del carnet, y los manda a la función `onboardingForm` de TeRRaAdmin.
 **No es una PWA**: no tiene service worker ni manifest, no se instala y se abre
 siempre desde la URL.
 

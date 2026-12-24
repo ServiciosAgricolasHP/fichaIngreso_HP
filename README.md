@@ -2,8 +2,7 @@
 
 La página donde un trabajador llena su ficha de ingreso desde el teléfono, sin
 cuenta, con el link que le reenvía su supervisor. Pide sus datos personales, la
-AFP y la salud, cómo quiere recibir el sueldo y, si quiere, las fotos del
-carnet.
+AFP y la salud, cómo quiere recibir el sueldo y las fotos del carnet.
 
 - **No se instala**: es una página, se abre desde el link.
 - **La ficha llega a la oficina, no al supervisor.** La recibe la función

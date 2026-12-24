@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { EMPTY_FORM, fieldErrors, firstErrorField, payloadOf, serverFieldError, firstNameOf } from './onboardingForm'
 
 const TODAY = '2026-12-22'
+const PHOTOS = { front: 'data:image/jpeg;base64,AAA', back: 'data:image/jpeg;base64,BBB' }
 
 // Una ficha completa con datos inventados.
 const FULL = {
@@ -25,61 +26,65 @@ const FULL = {
 
 describe('fieldErrors', () => {
   it('una ficha completa se puede enviar', () => {
-    expect(fieldErrors(FULL, { today: TODAY })).toEqual({})
+    expect(fieldErrors(FULL, PHOTOS, { today: TODAY })).toEqual({})
   })
 
   it('una ficha vacía marca todo lo obligatorio, y el correo no', () => {
-    const errors = fieldErrors(EMPTY_FORM, { today: TODAY })
+    const errors = fieldErrors(EMPTY_FORM, {}, { today: TODAY })
     expect(Object.keys(errors).sort()).toEqual([
       'address', 'birthDate', 'commune', 'consent', 'healthInsurance', 'maritalStatus', 'name',
-      'nationality', 'payMethod', 'pensionFund', 'phone', 'rut', 'sex',
+      'nationality', 'payMethod', 'pensionFund', 'phone', 'photoBack', 'photoFront', 'rut', 'sex',
     ])
   })
 
   it('revisa el dígito verificador del RUT', () => {
-    expect(fieldErrors({ ...FULL, rut: '12.345.678-9' }, { today: TODAY }).rut).toMatch(/no es válido/)
+    expect(fieldErrors({ ...FULL, rut: '12.345.678-9' }, PHOTOS, { today: TODAY }).rut).toMatch(/no es válido/)
   })
 
   it('rechaza una fecha que no existe o que todavía no llega', () => {
-    expect(fieldErrors({ ...FULL, birthDay: '31', birthMonth: '2' }, { today: TODAY }).birthDate).toBe('Esa fecha no existe.')
-    expect(fieldErrors({ ...FULL, birthYear: '2027' }, { today: TODAY }).birthDate).toBe('Esa fecha no existe.')
+    expect(fieldErrors({ ...FULL, birthDay: '31', birthMonth: '2' }, PHOTOS, { today: TODAY }).birthDate).toBe('Esa fecha no existe.')
+    expect(fieldErrors({ ...FULL, birthYear: '2027' }, PHOTOS, { today: TODAY }).birthDate).toBe('Esa fecha no existe.')
   })
 
   it('otra nacionalidad pide escribirla', () => {
-    const errors = fieldErrors({ ...FULL, nationality: 'other' }, { today: TODAY })
+    const errors = fieldErrors({ ...FULL, nationality: 'other' }, PHOTOS, { today: TODAY })
     expect(errors.nationalityOther).toBe('Escribe tu nacionalidad.')
-    expect(fieldErrors({ ...FULL, nationality: 'other', nationalityOther: 'Ecuatoriana' }, { today: TODAY })).toEqual({})
+    expect(fieldErrors({ ...FULL, nationality: 'other', nationalityOther: 'Ecuatoriana' }, PHOTOS, { today: TODAY })).toEqual({})
   })
 
   it('el teléfono va de 8 a 15 números', () => {
-    expect(fieldErrors({ ...FULL, phone: '1234567' }, { today: TODAY }).phone).toBeDefined()
-    expect(fieldErrors({ ...FULL, phone: '9 1234 5678' }, { today: TODAY }).phone).toBeUndefined()
+    expect(fieldErrors({ ...FULL, phone: '1234567' }, PHOTOS, { today: TODAY }).phone).toBeDefined()
+    expect(fieldErrors({ ...FULL, phone: '9 1234 5678' }, PHOTOS, { today: TODAY }).phone).toBeUndefined()
   })
 
   it('el correo es opcional, pero si viene tiene que ser válido', () => {
-    expect(fieldErrors({ ...FULL, email: 'rosa@' }, { today: TODAY }).email).toBe('El correo no es válido.')
-    expect(fieldErrors({ ...FULL, email: 'rosa@ejemplo.cl' }, { today: TODAY }).email).toBeUndefined()
+    expect(fieldErrors({ ...FULL, email: 'rosa@' }, PHOTOS, { today: TODAY }).email).toBe('El correo no es válido.')
+    expect(fieldErrors({ ...FULL, email: 'rosa@ejemplo.cl' }, PHOTOS, { today: TODAY }).email).toBeUndefined()
   })
 
   it('otra cuenta pide el banco, el tipo y el número', () => {
-    const errors = fieldErrors({ ...FULL, payMethod: 'bank' }, { today: TODAY })
+    const errors = fieldErrors({ ...FULL, payMethod: 'bank' }, PHOTOS, { today: TODAY })
     expect(errors).toMatchObject({ bankCode: expect.any(String), accountType: expect.any(String), accountNumber: expect.any(String) })
     const ok = { ...FULL, payMethod: 'bank', bankCode: '001', accountType: '0', accountNumber: '00-123-456' }
-    expect(fieldErrors(ok, { today: TODAY })).toEqual({})
+    expect(fieldErrors(ok, PHOTOS, { today: TODAY })).toEqual({})
   })
 
   it('el efectivo no pide cuenta ni titular', () => {
-    expect(fieldErrors({ ...FULL, payMethod: 'cash', ownAccount: 'no' }, { today: TODAY })).toEqual({})
+    expect(fieldErrors({ ...FULL, payMethod: 'cash', ownAccount: 'no' }, PHOTOS, { today: TODAY })).toEqual({})
   })
 
   it('una cuenta de otra persona pide su nombre y su RUT, que no puede ser el propio', () => {
     const other = { ...FULL, ownAccount: 'no' }
-    expect(fieldErrors(other, { today: TODAY })).toMatchObject({ holderName: expect.any(String), holderRut: expect.any(String) })
-    const own = fieldErrors({ ...other, holderName: 'Carla Inventada', holderRut: '12345678-5' }, { today: TODAY })
+    expect(fieldErrors(other, PHOTOS, { today: TODAY })).toMatchObject({ holderName: expect.any(String), holderRut: expect.any(String) })
+    const own = fieldErrors({ ...other, holderName: 'Carla Inventada', holderRut: '12345678-5' }, PHOTOS, { today: TODAY })
     expect(own.holderRut).toMatch(/Ese es tu RUT/)
-    expect(fieldErrors({ ...other, holderName: 'Carla Inventada', holderRut: '11.111.111-1' }, { today: TODAY })).toEqual({})
+    expect(fieldErrors({ ...other, holderName: 'Carla Inventada', holderRut: '11.111.111-1' }, PHOTOS, { today: TODAY })).toEqual({})
   })
 
+  it('al corregir, las fotos son opcionales', () => {
+    expect(fieldErrors(FULL, {}, { today: TODAY, correcting: true })).toEqual({})
+    expect(fieldErrors(FULL, { front: PHOTOS.front }, { today: TODAY })).toEqual({ photoBack: expect.any(String) })
+  })
 })
 
 describe('firstErrorField', () => {
@@ -132,6 +137,7 @@ describe('serverFieldError', () => {
     expect(serverFieldError('bank.number', FULL)).toEqual({ accountNumber: 'Escribe el número de cuenta.' })
     expect(serverFieldError('bank.paymentRut', FULL)).toHaveProperty('holderRut')
     expect(serverFieldError('photos.back', FULL)).toHaveProperty('photoBack')
+    expect(serverFieldError('photos', FULL)).toEqual({ photoFront: 'Falta la foto del frente del carnet.' })
   })
 
   it('el tipo de cuenta apunta al tipo o a la forma de pago', () => {

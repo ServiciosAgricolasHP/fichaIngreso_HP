@@ -21,9 +21,8 @@ export const writeDraft = (token, form) => writeStoredJson(draftKey(token), form
 
 export const clearDraft = (token) => writeStoredJson(draftKey(token), null)
 
-// Las fichas enviadas: `[{ formId, editKey, form, photos, sentAt }]`, la más
-// nueva primero. `photos` dice qué fotos tiene la ficha (`{ front, back }`, sí
-// o no), nunca las fotos.
+// Las fichas enviadas: `[{ formId, editKey, form, sentAt }]`, la más nueva
+// primero.
 export function readSent(token) {
   const list = readStoredJson(sentKey(token), [])
   return Array.isArray(list) ? list.filter((e) => e && typeof e.formId === 'string' && e.form) : []

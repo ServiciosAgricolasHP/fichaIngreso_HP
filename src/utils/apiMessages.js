@@ -25,7 +25,7 @@ const SUBMIT = {
   full: 'Este link ya completó sus cupos. Pídele otro a tu supervisor.',
   resolved: 'La oficina ya revisó esta ficha y no se puede cambiar desde aquí. Si hay algo que corregir, avísale a tu supervisor.',
   rutTaken: 'Ya hay otra ficha con ese RUT en este link. Si es la tuya, corrígela desde el teléfono con que la enviaste o avísale a tu supervisor.',
-  badKey: 'Tu ficha anterior ya no se puede corregir desde este teléfono. Revisa tus datos y aprieta "Enviar" para mandarla de nuevo.',
+  badKey: 'No se pudo corregir la ficha anterior desde este teléfono. Agrega las fotos del carnet y vuelve a enviar.',
   photosFailed: 'Tus datos llegaron, pero las fotos del carnet no. Aprieta "Enviar" otra vez.',
   tooLarge: 'Las fotos pesan demasiado. Tómalas de nuevo.',
   tooManyRequests: 'Hay muchas personas enviando a la vez. Espera un minuto y vuelve a intentar.',

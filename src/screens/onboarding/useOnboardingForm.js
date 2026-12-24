@@ -9,8 +9,6 @@ import { EMPTY_FORM, fieldErrors, firstErrorField, fieldId, payloadOf, serverFie
 
 const NO_ERRORS = {}
 const NO_PHOTOS = { front: null, back: null }
-const NONE_SENT = { front: false, back: false }
-const BOTH_SENT = { front: true, back: true }
 
 // El error que se limpia al cambiar un campo: las tres listas de la fecha
 // comparten el suyo.
@@ -24,16 +22,11 @@ function goToField(key) {
   el.focus({ preventScroll: true })
 }
 
-const entryOf = (keys, form, photos) => ({ formId: keys.formId, editKey: keys.editKey, form, photos, sentAt: new Date().toISOString() })
-
-// Las fotos que ya tiene una ficha enviada (`{ front, back }`, sí o no). Una
-// enviada sin esa marca cuenta con las dos.
-const sentPhotosOf = (entry) => (entry ? (entry.photos ?? BOTH_SENT) : NONE_SENT)
+const entryOf = (keys, form) => ({ formId: keys.formId, editKey: keys.editKey, form, sentAt: new Date().toISOString() })
 
 // La ficha que se está llenando: los campos, las fotos, los errores y el
 // envío. Una ficha nueva guarda su borrador en el teléfono con cada cambio; al
 // corregir una enviada (`entry`) parte de lo que se envió y manda su clave.
-// Las fotos son opcionales: `sentPhotos` dice cuáles ya tiene la ficha.
 export default function useOnboardingForm({ token, entry, onSent }) {
   const [form, setForm] = useState(() => entry?.form ?? { ...EMPTY_FORM, ...readDraft(token) })
   const [photos, setPhotos] = useState(NO_PHOTOS)
@@ -42,9 +35,6 @@ export default function useOnboardingForm({ token, entry, onSent }) {
   const [busy, setBusy] = useState(false)
   const [keys, setKeys] = useState(() => (entry ? { formId: entry.formId, editKey: entry.editKey } : null))
   const correcting = keys !== null
-  // Sin clave (la ficha anterior ya no se pudo corregir) se envía como nueva,
-  // sin las fotos de la anterior.
-  const sentPhotos = correcting ? sentPhotosOf(entry) : NONE_SENT
 
   const set = (key, value) => {
     const next = { ...form, [key]: value }
@@ -68,7 +58,7 @@ export default function useOnboardingForm({ token, entry, onSent }) {
 
   const submit = async () => {
     if (busy) return
-    const found = fieldErrors(form, { today: localIsoDate() })
+    const found = fieldErrors(form, photos, { correcting, today: localIsoDate() })
     if (firstErrorField(found)) {
       showErrors(found, 'Revisa lo marcado en rojo.')
       return
@@ -86,7 +76,7 @@ export default function useOnboardingForm({ token, entry, onSent }) {
     const { status, body } = value
     const code = String(body?.error ?? '')
     if (status === 200 && body?.formId) {
-      const saved = entryOf(body, form, { front: sentPhotos.front || !!photos.front, back: sentPhotos.back || !!photos.back })
+      const saved = entryOf(body, form)
       saveSent(token, saved)
       clearDraft(token)
       // `replaced` sin clave: ya había una ficha con ese RUT, enviada quizás
@@ -97,7 +87,7 @@ export default function useOnboardingForm({ token, entry, onSent }) {
     if (code === 'photosFailed' && body?.formId) {
       // Los datos quedaron guardados: el próximo envío corrige esa ficha y
       // vuelve a mandar las fotos, que siguen en la pantalla.
-      saveSent(token, entryOf(body, form, sentPhotos))
+      saveSent(token, entryOf(body, form))
       clearDraft(token)
       setKeys({ formId: body.formId, editKey: body.editKey })
       setNotice(submitErrorText(code))
@@ -115,5 +105,5 @@ export default function useOnboardingForm({ token, entry, onSent }) {
     setNotice(submitErrorText(code))
   }
 
-  return { form, set, photos, sentPhotos, setPhoto, errors, notice, busy, correcting, submit }
+  return { form, set, photos, setPhoto, errors, notice, busy, correcting, submit }
 }

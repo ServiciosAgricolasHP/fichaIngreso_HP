@@ -78,6 +78,8 @@ const MESSAGES = {
   holderName: 'Escribe el nombre de la persona dueña de la cuenta.',
   holderRut: 'El RUT de la persona dueña de la cuenta no es válido.',
   holderRutOwn: 'Ese es tu RUT: si la cuenta es tuya, elige "Sí".',
+  photoFront: 'Falta la foto del frente del carnet.',
+  photoBack: 'Falta la foto del reverso del carnet.',
   consent: 'Para enviar tu ficha tienes que aceptar.',
 }
 
@@ -85,8 +87,8 @@ const clean = (value) => String(value ?? '').replace(/\s+/g, ' ').trim()
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Lo que le falta o tiene mal la ficha, por campo: `{ rut: "…" }`. Vacío si se
-// puede enviar. Las fotos del carnet son opcionales y no se revisan acá.
-export function fieldErrors(form, { today }) {
+// puede enviar. Al corregir una ficha ya enviada las fotos son opcionales.
+export function fieldErrors(form, photos, { correcting = false, today }) {
   const e = {}
   if (clean(form.name).length < 3) e.name = MESSAGES.name
   const rut = normalizeRut(form.rut)
@@ -127,6 +129,8 @@ export function fieldErrors(form, { today }) {
     }
   }
 
+  if (!correcting && !photos?.front) e.photoFront = MESSAGES.photoFront
+  if (!correcting && !photos?.back) e.photoBack = MESSAGES.photoBack
   if (form.consent !== true) e.consent = MESSAGES.consent
   return e
 }
@@ -189,6 +193,7 @@ const SERVER_FIELDS = {
   'bank.number': 'accountNumber',
   'bank.paymentRut': 'holderRut',
   'bank.holderName': 'holderName',
+  photos: 'photoFront',
   'photos.front': 'photoFront',
   'photos.back': 'photoBack',
   consent: 'consent',
@@ -200,6 +205,7 @@ export function serverFieldError(serverField, form) {
     return form.payMethod === 'bank' ? { accountType: MESSAGES.accountType } : { payMethod: MESSAGES.payMethod }
   }
   if (serverField === 'nationality' && form.nationality === OTHER_NATIONALITY) return { nationalityOther: MESSAGES.nationalityOther }
+  if (serverField === 'photos') return { photoFront: MESSAGES.photoFront }
   const field = SERVER_FIELDS[serverField]
   if (!field) return {}
   const photo = { photoFront: 'La foto del frente no se pudo leer. Tómala de nuevo.', photoBack: 'La foto del reverso no se pudo leer. Tómala de nuevo.' }
